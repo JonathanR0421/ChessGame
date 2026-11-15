@@ -49,6 +49,3 @@ java -cp ChessGame_Phase2/out ModelTest
 ```
 On Windows, you can run the game using the batch script and perform the manual tests above; the testing command is for macOS/Linux shells.
 
-## Notes for submission
-
-Submit **(1)** the shared GitHub repository URL showing the Phase 2 folder and **(2)** the final PDF report. See `TEAMMATE_HANDOFF.md` and `SUBMISSION_CHECKLIST.md`. A demonstration PDF with tested screenshots is supplied separately; both team members should verify behavior on their own machine before submission.
