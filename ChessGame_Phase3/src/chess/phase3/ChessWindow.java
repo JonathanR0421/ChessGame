@@ -129,9 +129,6 @@ public final class ChessWindow extends JFrame {
             status.setText(ChessModel.name(movingColor) + " wins!");
             JOptionPane.showMessageDialog(this, ChessModel.name(movingColor) + " wins! The opponent's King was captured.",
                 "Game Over", JOptionPane.INFORMATION_MESSAGE);
-            dispose();
-            // Ending the application is required by the assignment.
-            System.exit(0);
         }
     }
 
@@ -150,7 +147,7 @@ public final class ChessWindow extends JFrame {
         moves.setText(history.toString()); captures.setText(captured.toString());
         moves.setCaretPosition(0); captures.setCaretPosition(0);
         undo.setEnabled(!game.history().isEmpty());
-        status.setText(game.isGameOver() ? "Game over" : ChessModel.name(game.getCurrentTurn()) + " to move  •  Select a piece, then its destination (or drag)");
+        updateGameStatus();
         for (int r = 0; r < 8; r++) for (int c = 0; c < 8; c++) {
             JButton b = buttons[r][c];
             b.setPreferredSize(new Dimension(squareSize, squareSize));
@@ -239,4 +236,39 @@ public final class ChessWindow extends JFrame {
 
     /** Launch the GUI safely on the Swing event-dispatch thread. */
     public static void main(String[] args) { SwingUtilities.invokeLater(() -> new ChessWindow().setVisible(true)); }
+
+    /**
+     * Updates the status message based on the current
+     * state of the chess game.
+     */
+    private void updateGameStatus() {
+
+        Color currentTurn = game.getCurrentTurn();
+
+        if (game.isCheckmate(currentTurn)) {
+
+            Color winner = currentTurn == Color.WHITE
+                    ? Color.BLACK : Color.WHITE;
+
+            status.setText(
+                ChessModel.name(winner) + " wins by checkmate!"
+            );
+
+        } else if (game.isGameOver()) {
+
+            status.setText("Game over.");
+
+        } else if (game.isInCheck(currentTurn)) {
+
+            status.setText(
+                ChessModel.name(currentTurn) + " is in check!"
+            );
+
+        } else {
+
+            status.setText(
+                ChessModel.name(currentTurn) + " to move."
+            );
+        }
+    }
 }

@@ -43,6 +43,18 @@ public class GameController {
         ) == null;
     }
 
+    // Determines whether the specified player is in check.
+    public boolean isInCheck(Color color) {
+        // TODO: Connect to Phase 1 backend.
+        return false;
+    }
+
+    // Determines whether the specified player is checkmated.
+    public boolean isCheckmate(Color color) {
+        // TODO: Connect to Phase 1 backend.
+        return false;
+    }
+
     // Check whether the game has ended.
     public boolean isGameOver() {
         return model.isFinished();
