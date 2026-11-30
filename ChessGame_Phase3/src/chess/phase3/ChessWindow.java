@@ -118,7 +118,7 @@ public final class ChessWindow extends JFrame {
         if (selectedRow < 0) {
             Piece piece = 	game.getPieceAt(new Position(row, col));
             if (piece == null || piece.getColor() != game.getCurrentTurn()) {
-                status.setText("Select a " + ChessModel.name(game.getCurrentTurn()) + " piece.");
+                status.setText("Select a " + GameController.name(game.getCurrentTurn()) + " piece.");
                 return;
             }
             selectedRow = row; selectedCol = col;
@@ -143,8 +143,8 @@ public final class ChessWindow extends JFrame {
         redraw();
         if (error != null) { status.setText(error); return; }
         if (game.isGameOver()) {
-            status.setText(ChessModel.name(movingColor) + " wins!");
-            JOptionPane.showMessageDialog(this, ChessModel.name(movingColor) + " wins! The opponent's King was captured.",
+            status.setText(GameController.name(movingColor) + " wins!");
+            JOptionPane.showMessageDialog(this, GameController.name(movingColor) + " wins! The opponent's King was captured.",
                 "Game Over", JOptionPane.INFORMATION_MESSAGE);
         }
     }
@@ -155,11 +155,11 @@ public final class ChessWindow extends JFrame {
     private void redraw() {
         StringBuilder history = new StringBuilder(), captured = new StringBuilder();
         int index = 1;
-        for (ChessModel.Move m : game.history()) {
+        for (GameController.Move m : game.history()) {
             history.append(index++).append(". ").append(m.description()).append('\n');
             if (m.captured() != null)
-                captured.append(ChessModel.name(m.piece().getColor())).append(" took ")
-                    .append(ChessModel.pieceName(m.captured())).append('\n');
+                captured.append(GameController.name(m.piece().getColor())).append(" took ")
+                    .append(GameController.pieceName(m.captured())).append('\n');
         }
         moves.setText(history.toString()); captures.setText(captured.toString());
         moves.setCaretPosition(0); captures.setCaretPosition(0);
@@ -176,7 +176,7 @@ public final class ChessWindow extends JFrame {
             b.setFont(new Font(symbols ? "DejaVu Sans" : "Dialog", symbols ? Font.PLAIN : Font.BOLD,
                 symbols ? (int) (squareSize * .64) : (int) (squareSize * .32)));
             b.setForeground(new java.awt.Color(25, 25, 28));
-            b.setToolTipText(p == null ? ChessModel.square(r, c) : ChessModel.square(r, c) + " — " + ChessModel.pieceName(p));
+            b.setToolTipText(p == null ? GameController.square(r, c) : GameController.square(r, c) + " — " + GameController.pieceName(p));
             // Highlight the king if it is in check.
             if (isKingInCheck(p)) {
                 b.setBackground(new java.awt.Color(220, 80, 80));
@@ -272,7 +272,7 @@ public final class ChessWindow extends JFrame {
                     ? Color.BLACK : Color.WHITE;
 
             status.setText(
-                ChessModel.name(winner) + " wins by checkmate!"
+                GameController.name(winner) + " wins by checkmate!"
             );
 
         } else if (game.isGameOver()) {
@@ -282,13 +282,13 @@ public final class ChessWindow extends JFrame {
         } else if (game.isInCheck(currentTurn)) {
 
             status.setText(
-                ChessModel.name(currentTurn) + " is in check!"
+                GameController.name(currentTurn) + " is in check!"
             );
 
         } else {
 
             status.setText(
-                ChessModel.name(currentTurn) + " to move."
+                GameController.name(currentTurn) + " to move."
             );
         }
     }

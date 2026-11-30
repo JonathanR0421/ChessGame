@@ -4,6 +4,8 @@ package chess.phase3;
 import chess.pieces.Piece;
 import chess.pieces.Color;
 import chess.position.Position;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -66,9 +68,28 @@ public class GameController {
     }
 
     // Return the move history.
-    public List<ChessModel.Move> history() {
-        return model.history();
-    }
+    // Represents a move displayed by the GUI.
+    public record Move(
+        Piece piece,
+        Piece captured,
+        String description
+    ) {}
+
+    // Return move history without exposing ChessModel.
+    public List<Move> history() {
+
+        List<Move> moves = new ArrayList<>();
+
+        for (ChessModel.Move m : model.history()) {
+            moves.add(new Move(
+                m.piece(),
+                m.captured(),
+                m.description()
+            ));
+        }
+
+    return moves;
+}
 
     // Undo the previous move.
     public boolean undo() {
@@ -83,5 +104,20 @@ public class GameController {
     // Load previously saved game data.
     public void loadText(String text) {
         model.loadText(text);
+    }
+
+    // Return the display name of a player's color.
+    public static String name(Color color) {
+        return ChessModel.name(color);
+    }
+
+    // Convert board coordinates into chess notation.
+    public static String square(int row, int col) {
+        return ChessModel.square(row, col);
+    }
+
+    // Return the descriptive name of a chess piece.
+    public static String pieceName(Piece piece) {
+        return ChessModel.pieceName(piece);
     }
 }
