@@ -2,6 +2,8 @@ package chess.phase3;
 
 import chess.pieces.Color;
 import chess.pieces.Piece;
+import chess.pieces.Piece;
+import chess.pieces.King;
 import chess.position.Position;
 import java.awt.*;
 import java.awt.event.*;
@@ -89,6 +91,21 @@ public final class ChessWindow extends JFrame {
         redraw(); pack(); setLocationRelativeTo(null);
     }
 
+    /**
+     * Determines whether a piece is a king currently in check.
+     *
+     * @param piece The piece occupying the square.
+     * @return True if the piece is a threatened king.
+     */
+    private boolean isKingInCheck(Piece piece) {
+
+        if (!(piece instanceof King)) {
+            return false;
+        }
+
+        return game.isInCheck(piece.getColor());
+    }
+
     private JPanel titled(String title, JTextArea field) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createTitledBorder(title));
@@ -160,6 +177,10 @@ public final class ChessWindow extends JFrame {
                 symbols ? (int) (squareSize * .64) : (int) (squareSize * .32)));
             b.setForeground(new java.awt.Color(25, 25, 28));
             b.setToolTipText(p == null ? ChessModel.square(r, c) : ChessModel.square(r, c) + " — " + ChessModel.pieceName(p));
+            // Highlight the king if it is in check.
+            if (isKingInCheck(p)) {
+                b.setBackground(new java.awt.Color(220, 80, 80));
+            }
         }
         grid.revalidate(); grid.repaint();
     }
