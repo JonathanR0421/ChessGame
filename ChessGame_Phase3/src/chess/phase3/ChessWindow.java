@@ -2,6 +2,7 @@ package chess.phase3;
 
 import chess.pieces.Color;
 import chess.pieces.Piece;
+import chess.position.Position;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
@@ -12,7 +13,7 @@ import javax.swing.*;
 
 /** Java Swing Phase 2 interface: board, mouse controls, menu, settings, and undoable history. */
 public final class ChessWindow extends JFrame {
-    private final ChessModel game = new ChessModel();
+    private final GameController game = new GameController();
     private final JPanel grid = new JPanel(new GridLayout(8, 8));
     private final JLabel status = new JLabel("White to move");
     private final JTextArea moves = new JTextArea(15, 24);
@@ -98,9 +99,9 @@ public final class ChessWindow extends JFrame {
     /** Select a piece with first click, then move to the square clicked next. */
     private void squareClicked(int row, int col) {
         if (selectedRow < 0) {
-            Piece piece = game.pieceAt(row, col);
-            if (piece == null || piece.getColor() != game.turn()) {
-                status.setText("Select a " + ChessModel.name(game.turn()) + " piece.");
+            Piece piece = 	game.getPieceAt(new Position(row, col));
+            if (piece == null || piece.getColor() != game.getCurrentTurn()) {
+                status.setText("Select a " + ChessModel.name(game.getCurrentTurn()) + " piece.");
                 return;
             }
             selectedRow = row; selectedCol = col;
@@ -114,13 +115,17 @@ public final class ChessWindow extends JFrame {
 
     /** Apply a move to the model and display the winner dialog if a king was taken. */
     private void performMove(int fr, int fc, int tr, int tc) {
-        if (fr < 0 || game.isFinished()) return;
-        Color movingColor = game.turn();
-        String error = game.move(fr, fc, tr, tc);
+        if (fr < 0 || game.isGameOver()) return;
+        Color movingColor = game.getCurrentTurn();
+        boolean success = game.tryMove(
+            new Position(fr, fc),
+            new Position(tr, tc)
+        );
+        String error = success ? null : "Illegal move.";
         clearSelection();
         redraw();
         if (error != null) { status.setText(error); return; }
-        if (game.isFinished()) {
+        if (game.isGameOver()) {
             status.setText(ChessModel.name(movingColor) + " wins!");
             JOptionPane.showMessageDialog(this, ChessModel.name(movingColor) + " wins! The opponent's King was captured.",
                 "Game Over", JOptionPane.INFORMATION_MESSAGE);
@@ -145,14 +150,14 @@ public final class ChessWindow extends JFrame {
         moves.setText(history.toString()); captures.setText(captured.toString());
         moves.setCaretPosition(0); captures.setCaretPosition(0);
         undo.setEnabled(!game.history().isEmpty());
-        status.setText(game.isFinished() ? "Game over" : ChessModel.name(game.turn()) + " to move  •  Select a piece, then its destination (or drag)");
+        status.setText(game.isGameOver() ? "Game over" : ChessModel.name(game.getCurrentTurn()) + " to move  •  Select a piece, then its destination (or drag)");
         for (int r = 0; r < 8; r++) for (int c = 0; c < 8; c++) {
             JButton b = buttons[r][c];
             b.setPreferredSize(new Dimension(squareSize, squareSize));
             java.awt.Color bg = ((r + c) & 1) == 0 ? themes[theme].light : themes[theme].dark;
             if (r == selectedRow && c == selectedCol) bg = new java.awt.Color(255, 213, 70);
             b.setBackground(bg);
-            Piece p = game.pieceAt(r, c);
+            Piece p = game.getPieceAt(new Position(r, c));
             b.setText(p == null ? "" : displayPiece(p));
             b.setFont(new Font(symbols ? "DejaVu Sans" : "Dialog", symbols ? Font.PLAIN : Font.BOLD,
                 symbols ? (int) (squareSize * .64) : (int) (squareSize * .32)));
