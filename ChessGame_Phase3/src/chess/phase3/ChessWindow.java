@@ -115,6 +115,10 @@ public final class ChessWindow extends JFrame {
 
     /** Select a piece with first click, then move to the square clicked next. */
     private void squareClicked(int row, int col) {
+        // Prevent piece selection after the game ends.
+        if (game.isGameOver()) {
+            return;
+        }
         if (selectedRow < 0) {
             Piece piece = 	game.getPieceAt(new Position(row, col));
             if (piece == null || piece.getColor() != game.getCurrentTurn()) {
@@ -131,22 +135,63 @@ public final class ChessWindow extends JFrame {
     }
 
     /** Apply a move to the model and display the winner dialog if a king was taken. */
+    /**
+     * Attempts a move through the controller and updates
+     * the GUI based on the result.
+     */
     private void performMove(int fr, int fc, int tr, int tc) {
-        if (fr < 0 || game.isGameOver()) return;
-        Color movingColor = game.getCurrentTurn();
+
+        // Prevent moves after the game has ended.
+        if (fr < 0 || game.isGameOver()) {
+            return;
+        }
+
+        // Attempt the requested move.
         boolean success = game.tryMove(
             new Position(fr, fc),
             new Position(tr, tc)
         );
-        String error = success ? null : "Illegal move.";
+
+        // Clear the selected piece and refresh the board.
         clearSelection();
         redraw();
-        if (error != null) { status.setText(error); return; }
-        if (game.isGameOver()) {
-            status.setText(GameController.name(movingColor) + " wins!");
-            JOptionPane.showMessageDialog(this, GameController.name(movingColor) + " wins! The opponent's King was captured.",
-                "Game Over", JOptionPane.INFORMATION_MESSAGE);
+
+        // Display an error if the move was rejected.
+        if (!success) {
+            status.setText("Illegal move.");
+            return;
         }
+
+        // Check whether the opposing player is checkmated.
+        Color currentTurn = game.getCurrentTurn();
+
+        if (game.isCheckmate(currentTurn)) {
+
+            Color winner = currentTurn == Color.WHITE
+                    ? Color.BLACK : Color.WHITE;
+
+            showWinner(winner);
+        }
+    }
+
+    /**
+     * Displays the winner when checkmate occurs.
+     *
+     * @param winner The winning player's color.
+     */
+    private void showWinner(Color winner) {
+
+        String message = GameController.name(winner)
+                + " wins by checkmate!";
+
+        status.setText(message);
+
+        JOptionPane.showMessageDialog(
+            this,
+            message,
+            "Checkmate - Game Over",
+            JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     private void clearSelection() { selectedRow = -1; selectedCol = -1; }
