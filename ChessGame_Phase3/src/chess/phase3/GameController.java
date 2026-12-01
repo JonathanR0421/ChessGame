@@ -64,7 +64,6 @@ public class GameController {
         model.newGame();
     }
 
-    // Return the move history.
     // Represents a move displayed by the GUI.
     public record Move(
         Piece piece,
@@ -74,7 +73,6 @@ public class GameController {
 
     // Return move history without exposing ChessModel.
     public List<Move> history() {
-
         List<Move> moves = new ArrayList<>();
 
         for (ChessModel.Move m : model.history()) {
@@ -85,8 +83,8 @@ public class GameController {
             ));
         }
 
-    return moves;
-}
+        return moves;
+    }
 
     // Undo the previous move.
     public boolean undo() {

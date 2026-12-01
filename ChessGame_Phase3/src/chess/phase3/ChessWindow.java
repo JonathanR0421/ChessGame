@@ -2,7 +2,6 @@ package chess.phase3;
 
 import chess.pieces.Color;
 import chess.pieces.Piece;
-import chess.pieces.Piece;
 import chess.pieces.King;
 import chess.position.Position;
 import java.awt.*;
@@ -13,7 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import javax.swing.*;
 
-/** Java Swing Phase 2 interface: board, mouse controls, menu, settings, and undoable history. */
+/**
+ * Java Swing Phase 3 interface with legal chess movement,
+ * check and checkmate notifications, settings, and move history.
+ */
 public final class ChessWindow extends JFrame {
     private final GameController game = new GameController();
     private final JPanel grid = new JPanel(new GridLayout(8, 8));
@@ -34,9 +36,9 @@ public final class ChessWindow extends JFrame {
 
     private record ColorScheme(String name, java.awt.Color light, java.awt.Color dark) { }
 
-    /** Build a complete playable Phase 2 window with the original Phase 1 piece classes. */
+    /** Builds the Phase 3 chess window connected to the chess backend. */
     public ChessWindow() {
-        super("Chess Game – Phase 2 (Java Swing)");
+        super("Chess Game – Phase 3 (Java Swing)");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
         setJMenuBar(createMenuBar());
@@ -128,13 +130,25 @@ public final class ChessWindow extends JFrame {
             selectedRow = row; selectedCol = col;
             redraw();
         } else if (selectedRow == row && selectedCol == col) {
-            clearSelection(); redraw();
+            clearSelection();
+            redraw();
         } else {
-            performMove(selectedRow, selectedCol, row, col);
+            Piece piece = game.getPieceAt(new Position(row, col));
+
+            // Allow selection of another friendly piece.
+            if (piece != null &&
+                piece.getColor() == game.getCurrentTurn()) {
+
+                selectedRow = row;
+                selectedCol = col;
+                redraw();
+
+            } else {
+                performMove(selectedRow, selectedCol, row, col);
+            }
         }
     }
 
-    /** Apply a move to the model and display the winner dialog if a king was taken. */
     /**
      * Attempts a move through the controller and updates
      * the GUI based on the result.
@@ -158,7 +172,14 @@ public final class ChessWindow extends JFrame {
 
         // Display an error if the move was rejected.
         if (!success) {
-            status.setText("Illegal move.");
+            status.setText(
+                "Illegal move. " +
+                GameController.name(game.getCurrentTurn()) +
+                " to move." +
+                (game.isInCheck(game.getCurrentTurn())
+                    ? " Your king is in check!"
+                    : "")
+            );
             return;
         }
 
@@ -170,8 +191,17 @@ public final class ChessWindow extends JFrame {
             Color winner = currentTurn == Color.WHITE
                     ? Color.BLACK : Color.WHITE;
 
-            showWinner(winner);
-        }
+                showWinner(winner);
+
+            } else if (game.isGameOver()) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "The game ends in a draw by stalemate!",
+                    "Stalemate - Game Over",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+            }
     }
 
     /**
@@ -207,7 +237,8 @@ public final class ChessWindow extends JFrame {
                     .append(GameController.pieceName(m.captured())).append('\n');
         }
         moves.setText(history.toString()); captures.setText(captured.toString());
-        moves.setCaretPosition(0); captures.setCaretPosition(0);
+        moves.setCaretPosition(moves.getDocument().getLength());
+        captures.setCaretPosition(captures.getDocument().getLength());
         undo.setEnabled(!game.history().isEmpty());
         updateGameStatus();
         for (int r = 0; r < 8; r++) for (int c = 0; c < 8; c++) {
@@ -322,7 +353,7 @@ public final class ChessWindow extends JFrame {
 
         } else if (game.isGameOver()) {
 
-            status.setText("Game over.");
+            status.setText("Draw by stalemate!");
 
         } else if (game.isInCheck(currentTurn)) {
 
