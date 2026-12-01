@@ -10,14 +10,13 @@ import java.util.List;
 
 /**
  * Connects the graphical interface to the chess backend.
- * Temporarily uses the Phase 2 ChessModel until the
- * Phase 3 backend is completed.
+ * Delegates chess rules and game state to the Phase 3 ChessModel.
  */
 public class GameController {
 
     private final ChessModel model;
 
-    // Initialize the temporary chess model.
+    // Initialize the chess model.
     public GameController() {
         model = new ChessModel();
     }
@@ -47,14 +46,12 @@ public class GameController {
 
     // Determines whether the specified player is in check.
     public boolean isInCheck(Color color) {
-        // TODO: Connect to Phase 1 backend.
-        return false;
+        return model.isInCheck(color);
     }
 
     // Determines whether the specified player is checkmated.
     public boolean isCheckmate(Color color) {
-        // TODO: Connect to Phase 1 backend.
-        return false;
+        return model.isCheckmate(color);
     }
 
     // Check whether the game has ended.
