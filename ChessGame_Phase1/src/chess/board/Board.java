@@ -8,9 +8,9 @@ import chess.position.Position;
 /** Stores the 8x8 chessboard and provides board operations. */
 public class Board {
     /** Each square contains a Piece, or null when the square is empty. */
-    private final Piece[][] squares = new Piece[8][8];
+    protected final Piece[][] squares = new Piece[8][8];
     /** List of pieces captured during the game. */
-    private final List<Piece> capturedPieces = new ArrayList<>();
+    protected final List<Piece> capturedPieces = new ArrayList<>();
 
     /** Creates a board and places the pieces in their starting squares. */
     public Board() { setupStartingPosition(); }
